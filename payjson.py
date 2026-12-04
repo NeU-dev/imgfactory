@@ -15,7 +15,9 @@ r = s.post(url, data=raw.encode(), headers={"content-type": "application/json"},
 print("probe", r.status_code, r.text[:200])
 if r.status_code != 402:
     sys.exit(0)
-acc = r.json()["accepts"][0]
+acc = (json.loads(base64.b64decode(r.headers.get("payment-required") or r.headers.get("PAYMENT-REQUIRED")))["accepts"][0]
+       if (r.headers.get("payment-required") or r.headers.get("PAYMENT-REQUIRED"))
+       else r.json()["accepts"][0])
 now = int(time.time())
 auth = {"from": acct.address, "to": acc["payTo"], "value": str(int(acc.get("amount") or acc["maxAmountRequired"])),
         "validAfter": str(now - 600), "validBefore": str(now + min(int(acc.get("maxTimeoutSeconds") or 600), 600)),
